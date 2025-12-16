@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <title>SATISH MAHAT | SWE</title>
+    <style>
+        /* --- CHAOS VARIABLES --- */
+        :root {
+            --bg: #000000;
+            --txt: #ffffff;
+            --neon-green: #0f0;
+            --neon-pink: #ff00ff;
+            --neon-blue: #00ffff;
+            --neon-yellow: #ffff00;
+            --font-main: 'Arial Black', Impact, sans-serif;
+            --font-mono: 'Courier New', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* We build our own cursor */
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--txt);
+            font-family: var(--font-mono);
+            overflow-x: hidden;
+            line-height: 1.2;
+        }
+
+        /* --- CRT SCANLINE & NOISE OVERLAY --- */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* --- CUSTOM CURSOR --- */
+        .cursor {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--neon-green);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 1000;
+            mix-blend-mode: difference;
+            transition: width 0.2s, height 0.2s;
+        }
+        .cursor::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            background: var(--neon-green);
+            transform: translate(-50%, -50%);
+        }
+
+        /* --- TYPOGRAPHY MADNESS --- */
+        h1, h2 {
+            font-family: var(--font-main);
+            text-transform: uppercase;
+            line-height: 0.8;
+        }
+
+        .glitch-text {
+            font-size: clamp(5rem, 15vw, 12rem);
+            position: relative;
+            color: var(--txt);
+            mix-blend-mode: exclusion;
+        }
+
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+        }
+
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -2px 0 var(--neon-pink);
+            clip: rect(24px, 550px, 90px, 0);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -2px 0 var(--neon-blue);
+            clip: rect(85px, 550px, 140px, 0);
+            animation: glitch-anim 2.5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(10px, 9999px, 30px, 0); }
+            20% { clip: rect(80px, 9999px, 100px, 0); }
+            40% { clip: rect(10px, 9999px, 100px, 0); }
+            60% { clip: rect(40px, 9999px, 60px, 0); }
+            80% { clip: rect(20px, 9999px, 90px, 0); }
+            100% { clip: rect(70px, 9999px, 10px, 0); }
+        }
+
+        /* --- SECTIONS --- */
+        .wrapper {
+            padding: 20px;
+            max-width: 100%;
+        }
+
+        /* HEADER */
+        header {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding-bottom: 50px;
+            border-bottom: 10px solid var(--neon-yellow);
+        }
+
+        .sub-hero {
+            font-size: clamp(1rem, 2vw, 2rem);
+            color: var(--neon-green);
+            background: #000;
+            display: inline-block;
+            padding: 10px;
+            margin-top: 20px;
+            border: 1px solid var(--neon-green);
+        }
+
+        /* MARQUEE OF DOOM */
+        .marquee-container {
+            background: var(--neon-pink);
+            color: #000;
+            font-family: var(--font-main);
+            font-size: 3rem;
+            padding: 20px 0;
+            transform: rotate(-3deg) scale(1.1);
+            width: 110vw;
+            margin-left: -5vw;
+            border-top: 5px solid #fff;
+            border-bottom: 5px solid #fff;
+            margin-bottom: 100px;
+        }
+
+        /* GRID CHAOS */
+        .grid-chaos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 0;
+            border: 2px solid #fff;
+        }
+
+        .chaos-box {
+            border: 2px solid #fff;
+            padding: 40px;
+            position: relative;
+            transition: 0.2s;
+            overflow: hidden;
+        }
+
+        .chaos-box:hover {
+            background: #fff;
+            color: #000;
+        }
+        
+        .chaos-box:hover .box-title {
+            -webkit-text-stroke: 0px;
+            color: #000;
+        }
+
+        .box-title {
+            font-size: 3rem;
+            font-family: var(--font-main);
+            color: transparent;
+            -webkit-text-stroke: 2px #fff;
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            opacity: 0.5;
+            z-index: 0;
+        }
+
+        .box-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* EXPERIENCE SECTION - TILTED */
+        .xp-section {
+            background: var(--neon-blue);
+            color: #000;
+            padding: 100px 20px;
+            clip-path: polygon(0 5%, 100% 0, 100% 95%, 0 100%);
+            margin: 50px 0;
+        }
+
+        .xp-card {
+            background: #000;
+            color: var(--neon-blue);
+            border: 5px solid #000;
+            margin-bottom: 30px;
+            padding: 30px;
+            box-shadow: 15px 15px 0px rgba(0,0,0,0.5);
+            transition: 0.3s;
+        }
+
+        .xp-card:hover {
+            transform: translate(-10px, -10px);
+            box-shadow: 25px 25px 0px #fff;
+            color: #fff;
+        }
+
+        /* PROJECTS "FILES" */
+        .folder {
+            border: 1px solid var(--neon-green);
+            margin: 100px 0;
+            padding: 5px;
+        }
+
+        .folder-tab {
+            background: var(--neon-green);
+            color: #000;
+            display: inline-block;
+            padding: 10px 30px;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .project-item {
+            border-bottom: 1px dashed var(--neon-green);
+            padding: 40px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .project-item:hover {
+            background: rgba(0, 255, 0, 0.1);
+        }
+
+        .project-name {
+            font-size: 2.5rem;
+            font-family: var(--font-main);
+        }
+
+        .btn-wild {
+            background: transparent;
+            border: 2px solid var(--neon-green);
+            color: var(--neon-green);
+            padding: 15px 30px;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: 0.2s;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .btn-wild:hover {
+            background: var(--neon-green);
+            color: #000;
+            box-shadow: 0 0 20px var(--neon-green);
+        }
+
+        .project-item[style*="neon-yellow"] .btn-wild:hover {
+            background: #000;
+            color: white !important;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        /* FOOTER NUKE */
+        footer {
+            background: #fff;
+            color: #000;
+            padding: 100px 20px;
+            text-align: center;
+        }
+
+        .contact-big {
+            color: orangered;
+            font-size: clamp(2rem, 5vw, 5rem);
+            font-family: var(--font-main);
+            word-break: break-all;
+            line-height: 0.9;
+        }
+
+        .contact-big:hover {
+            color: var(--neon-pink);
+            text-decoration: line-through;
+        }
+
+        /* UTILS */
+        .blink { animation: blinker 1s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        /* MOBILE RESPONSIVE */
+        @media (max-width: 768px) {
+            .xp-section h2 {
+                font-size: clamp(2rem, 10vw, 3.5rem) !important;
+            }
+
+            .xp-card > div {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .cursor {
+                display: none;
+            }
+            html {
+                overflow-x: hidden;
+            }
+            body {
+                cursor: auto;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="cursor" id="cursor"></div>
+    <div class="scanlines"></div>
+
+    <div class="wrapper">
+        
+        <header>
+            <div style="margin-bottom: 50px;">
+                <span class="blink">[ SYSTEM: ONLINE ]</span> <br>
+                <span>LOC: KATHMANDU, NEPAL</span>
+                <div style="margin-top: 10px; display: flex; justify-content: flex-start; gap: 20px; font-size: 1.2rem;">
+                    <a href="https://linkedin.com/in/satishmahat" target="_blank" style="color: #000; background: var(--neon-yellow); padding: 5px;">LINKEDIN</a>
+                    <a href="https://github.com/satishmahat" target="_blank" style="color: #000; background: var(--neon-yellow); padding: 5px;">GITHUB</a>
+                    <a href="https://x.com/mahatsatish" target="_blank" style="color: #000; background: var(--neon-yellow); padding: 5px;">X</a>
+                </div>
+            </div>
+            <h1 class="glitch-text" data-text="SATISH">SATISH</h1>
+            <h1 class="glitch-text" data-text="MAHAT">MAHAT <span style="color: orangered">//</span></h1>
+            
+
+            
+            
+            <div class="sub-hero">
+                &lt; FULLSTACK_DEVELOPER /&gt;<br>
+                REACT // NODE // TYPESCRIPT // NATIVE
+            </div>
+        </header>
+
+        <div class="marquee-container">
+            <marquee scrollamount="20" scrolldelay="0">
+                ⚠️ BUILDING SCALABLE WEB APPS +++ DELIVERING INNOVATIVE SOLUTIONS +++ HACKAVERSE WINNER +++ MERN STACK EXPERT +++ REACT NATIVE EXPERT +++
+            </marquee>
+        </div>
+
+        <section class="grid-chaos">
+            <div class="chaos-box">
+                <div class="box-title">01</div>
+                <div class="box-content">
+                    <h2>THE MISSION</h2>
+                    <p style="margin-top: 20px; font-size: 1.2rem;">
+                        Focused on delivering innovative solutions that enhance user experience and drive business growth. I design RESTful APIs and manage MongoDB databases for robust data handling.
+                    </p>
+                </div>
+            </div>
+            <div class="chaos-box" style="background: var(--neon-yellow); color: #000;">
+                <div class="box-title" style="-webkit-text-stroke: 2px #000;">02</div>
+                <div class="box-content">
+                    <h2>STACK</h2>
+                    <ul style="list-style: square; margin-left: 20px; margin-top: 20px; font-size: 1.1rem; font-weight: bold;">
+                        <li>JavaScript / TypeScript</li>
+                        <li>React.js / React Native</li>
+                        <li>Node.js / Express</li>
+                        <li>Python / C++</li>
+                        <li>Tailwind / Git</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="chaos-box">
+                <div class="box-title">03</div>
+                <div class="box-content">
+                    <h2>EDUCATION</h2>
+                    <p style="margin-top: 20px;"><strong>B.Sc CSIT</strong><br>Tribhuvan University<br>Apr 2022 - Present</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="xp-section">
+            <h2 style="font-size: 4rem; margin-bottom: 50px; text-align: right;">WORK_LOGS</h2>
+            
+            <div class="xp-card">
+                <div style="display: flex; justify-content: space-between; border-bottom: 2px solid; padding-bottom: 10px;">
+                    <h3>NEUTROTEX IT SOLUTIONS</h3>
+                    <span>AUG 2025 - PRESENT</span>
+                </div>
+                <p style="margin-top: 15px; font-weight: bold;">ROLE: JUNIOR SOFTWARE ENGINEER</p>
+                <ul style="margin-top: 10px; padding-left: 20px;">
+                    <li>Developed EIA tools, CarbonRP, and internal environment platforms.</li>
+                    <li>Designed RESTful APIs improving system interoperability.</li>
+                    <li>Fullstack implementation: React, Node.js, Express, MongoDB.</li>
+                </ul>
+            </div>
+
+            <div class="xp-card">
+                <div style="display: flex; justify-content: space-between; border-bottom: 2px solid; padding-bottom: 10px;">
+                    <h3>GOMA ENGINEERING</h3>
+                    <span>FEB 2025 - JULY 2025</span>
+                </div>
+                <p style="margin-top: 15px; font-weight: bold;">ROLE: FRONTEND INTERN</p>
+                <ul style="margin-top: 10px; padding-left: 20px;">
+                    <li>Improved workflow efficiency for engineering operations.</li>
+                    <li>Focused on UI/UX design and frontend functionality.</li>
+                </ul>
+            </div>
+
+            <div class="xp-card" style="border-color: #fff; background: var(--neon-pink); color: #fff;">
+                <h3 style="color: #000;">FREELANCE OPS</h3>
+                <p style="color: #000; margin-top: 10px;">
+                    <strong>OSHO Sustainable:</strong> +10% online engagement.<br>
+                    <strong>Grace Dental:</strong> +20% online inquiries.
+                </p>
+            </div>
+        </div>
+
+        <section class="folder">
+            <div class="folder-tab">DIRECTORY: /PROJECTS</div>
+            
+            <div class="project-item">
+                <div>
+                    <div class="project-name">TRUTH TRIBUNAL</div>
+                    <p>Fake News Detection with DistilBERT & BiGRU-CNN.</p>
+                </div>
+                <a href="https://github.com/satishmahat/bert-bigru-truth-tribunal" target="_blank" class="btn-wild">ACCESS CODE</a>
+            </div>
+
+            <div class="project-item">
+                <div>
+                    <div class="project-name">PLATERA</div>
+                    <p>Menu Translation App. React Native + Gemini AI for food recs.</p>
+                </div>
+                <a href="https://github.com/satishmahat/platera-rn-expo-gemini" target="_blank" class="btn-wild">ACCESS CODE</a>
+            </div>
+
+            <div class="project-item">
+                <div>
+                    <div class="project-name">BOTANIKA</div>
+                    <p>MERN E-commerce. Real-time cart & local payments.</p>
+                </div>
+                <a href="https://github.com/satishmahat/botanica-payment-ecommerce" target="_blank" class="btn-wild">ACCESS CODE</a>
+            </div>
+
+            <div class="project-item" style="background: var(--neon-yellow); color: #000;">
+                <div>
+                    <div class="project-name">HACKATHON WINNER 🏆</div>
+                    <p>Gov-tech SaaS platform using MERN & Gemini AI.</p>
+                </div>
+                <span style="font-size: 2.5rem;">★ ★ ★</span>
+                <a href="https://www.linkedin.com/posts/satishmahat_hackathon-primeitclub-primecollege-activity-7341113322836041729-IiTf?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEPIEgwBChAL9NNvF2M7MZyaE0nF2s8l4jY" target="_blank" class="btn-wild" style="border-color: #000; color: #000;">SEE POST</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>END OF FILE.</p>
+            <h2 style="font-size: 1.5rem; margin: 40px 0;">INITIATE COMMUNICATION:</h2>
+            
+            <a href="mailto:mahatsatish@gmail.com" class="contact-big blink">MAHATSATISH<br>@GMAIL.COM</a>
+            
+            <div style="margin-top: 50px; display: flex; justify-content: center; gap: 20px; font-size: 1.5rem;">
+                <a href="https://linkedin.com/in/satishmahat" target="_blank" style="color: #000; background: var(--neon-yellow); padding: 5px;">LINKEDIN</a>
+                <a href="https://github.com/satishmahat" target="_blank" style="color: #000; background: var(--neon-yellow); padding: 5px;">GITHUB</a>
+                <a href="https://x.com/mahatsatish" target="_blank" style="color: #000; background: var(--neon-yellow); padding: 5px;">X</a>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // Custom Cursor Logic
+        const cursor = document.getElementById('cursor');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        document.addEventListener('mousedown', () => {
+            cursor.style.transform = 'translate(-50%, -50%) scale(0.5)';
+            cursor.style.background = 'white';
+        });
+
+        document.addEventListener('mouseup', () => {
+            cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+            cursor.style.background = 'transparent';
+        });
+
+        // Add random glitch movement to headings
+        const titles = document.querySelectorAll('.glitch-text');
+        setInterval(() => {
+            titles.forEach(title => {
+                const randomX = Math.random() * 4 - 2;
+                title.style.transform = `translateX(${randomX}px)`;
+            });
+        }, 100);
+    </script>
+</body>
+</html>
