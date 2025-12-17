@@ -271,6 +271,8 @@
             transition: 0.2s;
             display: inline-block;
             margin-top: 10px;
+            position: relative;
+            z-index: 1501;
         }
 
         .btn-wild:hover {
@@ -310,6 +312,33 @@
         .blink { animation: blinker 1s linear infinite; }
         @keyframes blinker { 50% { opacity: 0; } }
 
+        /* PROJECT PREVIEW HOVER */
+        #project-preview {
+            position: fixed;
+            width: 400px;
+            height: auto;
+            pointer-events: none;
+            z-index: 1500; /* Above everything */
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+            transition: opacity 0.3s, transform 0.3s;
+            mix-blend-mode: normal; 
+            display: none;
+        }
+
+        #project-preview.active {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1) rotate(-5deg);
+            display: block;
+        }
+
+        #project-preview img {
+            width: 100%;
+            border: 5px solid var(--neon-green);
+            background: #000;
+            box-shadow: 20px 20px 0px rgba(0,0,0,0.8);
+        }
+
         /* MOBILE RESPONSIVE */
         @media (max-width: 768px) {
             .xp-section h2 {
@@ -337,6 +366,7 @@
 <body>
 
     <div class="cursor" id="cursor"></div>
+    <div id="project-preview"></div>
     <div class="scanlines"></div>
 
     <div class="wrapper">
@@ -441,7 +471,7 @@
         <section class="folder">
             <div class="folder-tab">DIRECTORY: /PROJECTS</div>
             
-            <div class="project-item">
+            <div class="project-item" data-image="truth-tribunal.png">
                 <div>
                     <div class="project-name">TRUTH TRIBUNAL</div>
                     <p>Fake News Detection with DistilBERT & BiGRU-CNN.</p>
@@ -449,7 +479,7 @@
                 <a href="https://github.com/satishmahat/bert-bigru-truth-tribunal" target="_blank" class="btn-wild">ACCESS CODE</a>
             </div>
 
-            <div class="project-item">
+            <div class="project-item" data-image="platera.png">
                 <div>
                     <div class="project-name">PLATERA</div>
                     <p>Menu Translation App. React Native + Gemini AI for food recs.</p>
@@ -457,7 +487,7 @@
                 <a href="https://github.com/satishmahat/platera-rn-expo-gemini" target="_blank" class="btn-wild">ACCESS CODE</a>
             </div>
 
-            <div class="project-item">
+            <div class="project-item" data-image="botanika.png">
                 <div>
                     <div class="project-name">BOTANIKA</div>
                     <p>MERN E-commerce. Real-time cart & local payments.</p>
@@ -465,7 +495,7 @@
                 <a href="https://github.com/satishmahat/botanica-payment-ecommerce" target="_blank" class="btn-wild">ACCESS CODE</a>
             </div>
 
-            <div class="project-item" style="background: var(--neon-yellow); color: #000;">
+            <div class="project-item" style="background: var(--neon-yellow); color: #000;" data-image="hackathon.png">
                 <div>
                     <div class="project-name">HACKATHON WINNER 🏆</div>
                     <p>Gov-tech SaaS platform using MERN & Gemini AI.</p>
@@ -517,6 +547,29 @@
                 title.style.transform = `translateX(${randomX}px)`;
             });
         }, 100);
+
+        // Project Preview Logic
+        const preview = document.getElementById('project-preview');
+        const projectItems = document.querySelectorAll('.project-item');
+
+        projectItems.forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                const img = item.getAttribute('data-image');
+                if(img) {
+                    preview.innerHTML = `<img src="${img}">`;
+                    preview.classList.add('active');
+                }
+            });
+            
+            item.addEventListener('mouseleave', () => {
+                preview.classList.remove('active');
+            });
+
+            item.addEventListener('mousemove', (e) => {
+                preview.style.left = e.clientX + 'px';
+                preview.style.top = e.clientY + 'px';
+            });
+        });
     </script>
 </body>
 </html>
