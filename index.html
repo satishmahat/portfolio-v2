@@ -1,575 +1,382 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="favicon.png">
-    <title>SATISH MAHAT | SWE</title>
-    <style>
-        /* --- CHAOS VARIABLES --- */
-        :root {
-            --bg: #000000;
-            --txt: #ffffff;
-            --neon-green: #0f0;
-            --neon-pink: #ff00ff;
-            --neon-blue: #00ffff;
-            --neon-yellow: #ffff00;
-            --font-main: 'Arial Black', Impact, sans-serif;
-            --font-mono: 'Courier New', monospace;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            cursor: none; /* We build our own cursor */
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--txt);
-            font-family: var(--font-mono);
-            overflow-x: hidden;
-            line-height: 1.2;
-        }
-
-        /* --- CRT SCANLINE & NOISE OVERLAY --- */
-        .scanlines {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
-            background-size: 100% 2px, 3px 100%;
-            pointer-events: none;
-            z-index: 999;
-        }
-
-        /* --- CUSTOM CURSOR --- */
-        .cursor {
-            position: fixed;
-            width: 40px;
-            height: 40px;
-            border: 2px solid var(--neon-green);
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-            pointer-events: none;
-            z-index: 1000;
-            mix-blend-mode: difference;
-            transition: width 0.2s, height 0.2s;
-        }
-        .cursor::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 6px;
-            height: 6px;
-            background: var(--neon-green);
-            transform: translate(-50%, -50%);
-        }
-
-        /* --- TYPOGRAPHY MADNESS --- */
-        h1, h2 {
-            font-family: var(--font-main);
-            text-transform: uppercase;
-            line-height: 0.8;
-        }
-
-        .glitch-text {
-            font-size: clamp(5rem, 15vw, 12rem);
-            position: relative;
-            color: var(--txt);
-            mix-blend-mode: exclusion;
-        }
-
-        .glitch-text::before, .glitch-text::after {
-            content: attr(data-text);
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: var(--bg);
-        }
-
-        .glitch-text::before {
-            left: 2px;
-            text-shadow: -2px 0 var(--neon-pink);
-            clip: rect(24px, 550px, 90px, 0);
-            animation: glitch-anim-2 3s infinite linear alternate-reverse;
-        }
-
-        .glitch-text::after {
-            left: -2px;
-            text-shadow: -2px 0 var(--neon-blue);
-            clip: rect(85px, 550px, 140px, 0);
-            animation: glitch-anim 2.5s infinite linear alternate-reverse;
-        }
-
-        @keyframes glitch-anim {
-            0% { clip: rect(10px, 9999px, 30px, 0); }
-            20% { clip: rect(80px, 9999px, 100px, 0); }
-            40% { clip: rect(10px, 9999px, 100px, 0); }
-            60% { clip: rect(40px, 9999px, 60px, 0); }
-            80% { clip: rect(20px, 9999px, 90px, 0); }
-            100% { clip: rect(70px, 9999px, 10px, 0); }
-        }
-
-        /* --- SECTIONS --- */
-        .wrapper {
-            padding: 20px;
-            max-width: 100%;
-        }
-
-        /* HEADER */
-        header {
-            min-height: 80vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            padding-bottom: 50px;
-            border-bottom: 10px solid var(--neon-yellow);
-        }
-
-        .sub-hero {
-            font-size: clamp(1rem, 2vw, 2rem);
-            color: var(--neon-green);
-            background: #000;
-            display: inline-block;
-            padding: 10px;
-            margin-top: 20px;
-            border: 1px solid var(--neon-green);
-        }
-
-        /* MARQUEE OF DOOM */
-        .marquee-container {
-            background: var(--neon-pink);
-            color: #000;
-            font-family: var(--font-main);
-            font-size: 3rem;
-            padding: 20px 0;
-            transform: rotate(-3deg) scale(1.1);
-            width: 110vw;
-            margin-left: -5vw;
-            border-top: 5px solid #fff;
-            border-bottom: 5px solid #fff;
-            margin-bottom: 100px;
-        }
-
-        /* GRID CHAOS */
-        .grid-chaos {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 0;
-            margin: 140px 0;
-        }
-
-        .chaos-box {
-            border: 2px solid #fff;
-            padding: 50px 40px;
-            position: relative;
-            transition: 0.2s;
-            overflow: hidden;
-        }
-
-        .chaos-box:hover {
-            background: #fff;
-            color: #000;
-        }
-        
-        .chaos-box:hover .box-title {
-            -webkit-text-stroke: 0px;
-            color: #000;
-        }
-
-        .box-title {
-            font-size: 8rem;
-            font-family: var(--font-main);
-            color: transparent;
-            -webkit-text-stroke: 2px #fff;
-            position: absolute;
-            top: -20px;
-            right: -10px;
-            opacity: 0.5;
-            z-index: 0;
-        }
-
-        .box-content {
-            position: relative;
-            z-index: 1;
-        }
-
-        /* EXPERIENCE SECTION - TILTED */
-        .xp-section {
-            background: var(--neon-blue);
-            color: #000;
-            padding: 100px 20px;
-            clip-path: polygon(0 5%, 100% 0, 100% 95%, 0 100%);
-            margin: 50px 0;
-        }
-
-        .xp-card {
-            background: #000;
-            color: var(--neon-blue);
-            border: 5px solid #000;
-            margin-bottom: 30px;
-            padding: 30px;
-            box-shadow: 15px 15px 0px rgba(0,0,0,0.5);
-            transition: 0.3s;
-        }
-
-        .xp-card:hover {
-            transform: translate(-10px, -10px);
-            box-shadow: 25px 25px 0px #fff;
-            color: #fff;
-        }
-
-        /* PROJECTS "FILES" */
-        .folder {
-            border: 1px solid var(--neon-green);
-            margin: 100px 0;
-            padding: 5px;
-        }
-
-        .folder-tab {
-            background: var(--neon-green);
-            color: #000;
-            display: inline-block;
-            padding: 10px 30px;
-            font-weight: bold;
-            font-size: 1.5rem;
-        }
-
-        .project-item {
-            border-bottom: 1px dashed var(--neon-green);
-            padding: 40px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .project-item:hover {
-            background: rgba(0, 255, 0, 0.1);
-        }
-
-        .project-name {
-            font-size: 2.5rem;
-            font-family: var(--font-main);
-        }
-
-        .btn-wild {
-            background: transparent;
-            border: 2px solid var(--neon-green);
-            color: var(--neon-green);
-            padding: 15px 30px;
-            font-weight: bold;
-            text-transform: uppercase;
-            text-decoration: none;
-            transition: 0.2s;
-            display: inline-block;
-            margin-top: 10px;
-            position: relative;
-            z-index: 1501;
-        }
-
-        .btn-wild:hover {
-            background: var(--neon-green);
-            color: #000;
-            box-shadow: 0 0 20px var(--neon-green);
-        }
-
-        .project-item[style*="neon-yellow"] .btn-wild:hover {
-            background: #000;
-            color: white !important;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-        }
-
-        /* FOOTER NUKE */
-        footer {
-            background: #fff;
-            color: #000;
-            padding: 100px 20px;
-            text-align: center;
-        }
-
-        .contact-big {
-            color: orangered;
-            font-size: clamp(2rem, 5vw, 5rem);
-            font-family: var(--font-main);
-            word-break: break-all;
-            line-height: 0.9;
-        }
-
-        .contact-big:hover {
-            color: var(--neon-pink);
-            text-decoration: line-through;
-        }
-
-        /* UTILS */
-        .blink { animation: blinker 1s linear infinite; }
-        @keyframes blinker { 50% { opacity: 0; } }
-
-        /* PROJECT PREVIEW HOVER */
-        #project-preview {
-            position: fixed;
-            width: 400px;
-            height: auto;
-            pointer-events: none;
-            z-index: 1500; /* Above everything */
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(0.5);
-            transition: opacity 0.3s, transform 0.3s;
-            mix-blend-mode: normal; 
-            display: none;
-        }
-
-        #project-preview.active {
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1) rotate(-5deg);
-            display: block;
-        }
-
-        #project-preview img {
-            width: 100%;
-            border: 5px solid var(--neon-green);
-            background: #000;
-            box-shadow: 20px 20px 0px rgba(0,0,0,0.8);
-        }
-
-        /* MOBILE RESPONSIVE */
-        @media (max-width: 768px) {
-            .xp-section h2 {
-                font-size: clamp(2rem, 10vw, 3.5rem) !important;
-            }
-
-            .xp-card > div {
-                flex-direction: column;
-                gap: 10px;
-            }
-
-            .cursor {
-                display: none;
-            }
-            html {
-                overflow-x: hidden;
-            }
-            body {
-                cursor: auto;
-            }
-        }
-
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Satish Mahat | Software Engineer</title>
+  <meta name="description" content="Satish Mahat is a software engineer in Kathmandu building web, mobile, and applied AI products. Currently at Neutrotex.">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <div class="rail rail-left" aria-hidden="true">
+    <span>About</span>
+    <span>Skills</span>
+    <span>Work</span>
+    <span>Projects</span>
+    <span>Contact</span>
+  </div>
+  <div class="rail rail-right" aria-hidden="true">
+    <span>2026</span>
+    <span>Remote</span>
+    <span>SWE</span>
+  </div>
 
-    <div class="cursor" id="cursor"></div>
-    <div id="project-preview"></div>
-    <div class="scanlines"></div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="profile">
+        <img class="avatar" src="assets/images/portrait.png" alt="Portrait of Satish Mahat">
+        <h1>Satish Mahat</h1>
+        <p class="tagline">Software engineer building useful web, mobile, and AI products.</p>
 
-    <div class="wrapper">
-        
-        <header>
-            <div style="margin-bottom: 50px;">
-                <span class="blink">[ SYSTEM: ONLINE ]</span> <br>
-                <span>LOC: KATHMANDU, NEPAL</span>
-                <div style="margin-top: 10px; display: flex; justify-content: flex-start; gap: 20px; font-size: 1.2rem;">
-                    <a href="https://linkedin.com/in/satishmahat" target="_blank" style="color: #000; background: var(--neon-yellow); padding: 5px;">LINKEDIN</a>
-                    <a href="https://github.com/satishmahat" target="_blank" style="color: #000; background: var(--neon-yellow); padding: 5px;">GITHUB</a>
-                    <a href="https://x.com/mahatsatish" target="_blank" style="color: #000; background: var(--neon-yellow); padding: 5px;">X</a>
-                </div>
-            </div>
-            <h1 class="glitch-text" data-text="SATISH">SATISH</h1>
-            <h1 class="glitch-text" data-text="MAHAT">MAHAT <span style="color: orangered">//</span></h1>
-            
-
-            
-            
-            <div class="sub-hero">
-                &lt; FULLSTACK_DEVELOPER /&gt;<br>
-                <span style="color: orangered;">REACT // NODE // TYPESCRIPT // NATIVE</span>
-            </div>
-        </header>
-
-        <div class="marquee-container">
-            <marquee scrollamount="20" scrolldelay="0">
-                ⚠️ BUILDING SCALABLE WEB APPS +++ DELIVERING INNOVATIVE SOLUTIONS +++ HACKATHON WINNER +++ MERN STACK EXPERT +++ REACT NATIVE ROOKIE +++
-            </marquee>
+        <div class="facts">
+          <div><strong>SWE</strong><span>Role</span></div>
+          <div><strong>Remote</strong><span>Based</span></div>
+          <div><strong>Open</strong><span>Collabs</span></div>
         </div>
 
-        <section class="grid-chaos">
-            <div class="chaos-box">
-                <div class="box-title">01</div>
-                <div class="box-content">
-                    <h2 style="font-size: 2.5rem;">THE MISSION</h2>
-                    <p style="margin-top: 20px; font-size: 1.5rem;">
-                        Focused on delivering innovative solutions that enhance user experience and drive business growth. I design RESTful APIs and manage MongoDB databases for robust data handling.
-                    </p>
-                </div>
-            </div>
-            <div class="chaos-box" style="background: var(--neon-yellow); color: #000;">
-                <div class="box-title" style="-webkit-text-stroke: 2px #000;">02</div>
-                <div class="box-content">
-                    <h2 style="font-size: 2.5rem;">STACK</h2>
-                    <ul style="list-style: square; margin-left: 20px; margin-top: 20px; font-size: 1.4rem; font-weight: bold;">
-                        <li>JavaScript / TypeScript</li>
-                        <li>React.js / React Native</li>
-                        <li>Node.js / Express</li>
-                        <li>Python / C++</li>
-                        <li>Tailwind / Git</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="chaos-box">
-                <div class="box-title">03</div>
-                <div class="box-content">
-                    <h2 style="font-size: 2.5rem;">EDUCATION</h2>
-                    <p style="margin-top: 20px; font-size: 1.5rem;"><strong>B.Sc CSIT</strong><br>Tribhuvan University<br>Apr 2022 - Present</p>
-                </div>
-            </div>
-        </section>
+        <ul class="meta">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M4 9h16v10H4z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            Currently at <a class="brand" href="https://neutrotex.com" target="_blank" rel="noreferrer">Neutrotex</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="11" r="1.6" fill="currentColor"/></svg>
+            <span id="local-time">Kathmandu</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 12h8M12 8v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            Web, Mobile, and AI
+          </li>
+        </ul>
+      </div>
 
-        <div class="xp-section">
-            <h2 style="font-size: 4rem; margin-bottom: 50px; text-align: right;">WORK_LOGS</h2>
-            
-            <div class="xp-card">
-                <div style="display: flex; justify-content: space-between; border-bottom: 2px solid; padding-bottom: 10px;">
-                    <h3 style="font-size: 2.5rem; font-family: var(--font-main);">NEUTROTEX IT SOLUTIONS</h3>
-                    <span style="font-size: 1.5rem;">AUG 2025 - PRESENT</span>
-                </div>
-                <p style="margin-top: 15px; font-weight: bold; font-size: 1.3rem;">ROLE: JUNIOR SOFTWARE ENGINEER</p>
-                <ul style="margin-top: 10px; padding-left: 20px; font-size: 1.2rem;">
-                    <li>Developed EIA tools, CarbonRP, and internal environment platforms.</li>
-                    <li>Designed RESTful APIs improving system interoperability.</li>
-                    <li>Fullstack implementation: React, Node.js, Express, MongoDB.</li>
-                </ul>
-            </div>
-
-            <div class="xp-card">
-                <div style="display: flex; justify-content: space-between; border-bottom: 2px solid; padding-bottom: 10px;">
-                    <h3 style="font-size: 2.5rem; font-family: var(--font-main);">GOMA ENGINEERING</h3>
-                    <span style="font-size: 1.5rem;">FEB 2025 - JULY 2025</span>
-                </div>
-                <p style="margin-top: 15px; font-weight: bold; font-size: 1.3rem;">ROLE: FRONTEND INTERN</p>
-                <ul style="margin-top: 10px; padding-left: 20px; font-size: 1.2rem;">
-                    <li>Improved workflow efficiency for engineering operations.</li>
-                    <li>Focused on UI/UX design and frontend functionality.</li>
-                </ul>
-            </div>
-
-            <div class="xp-card" style="border-color: #fff; background: var(--neon-pink); color: #fff;">
-                <h3 style="color: #000; font-size: 2.5rem; font-family: var(--font-main);">FREELANCE OPS</h3>
-                <p style="color: #000; margin-top: 10px; font-size: 1.3rem;">
-                    <strong>OSHO Sustainable:</strong> +10% online engagement.<br>
-                    <strong>Grace Dental:</strong> +20% online inquiries.
-                </p>
-            </div>
+      <div class="contact-card">
+        <div class="status">
+          <span class="pill"><i></i> Available for collabs</span>
+          <span class="pill quiet">Remote</span>
         </div>
 
-        <section class="folder">
-            <div class="folder-tab">DIRECTORY: /PROJECTS</div>
-            
-            <div class="project-item" data-image="truth-tribunal.png">
-                <div>
-                    <div class="project-name">TRUTH TRIBUNAL</div>
-                    <p>Fake News Detection with DistilBERT & BiGRU-CNN.</p>
-                </div>
-                <a href="https://github.com/satishmahat/bert-bigru-truth-tribunal" target="_blank" class="btn-wild">ACCESS CODE</a>
+        <div class="icon-row">
+          <a href="mailto:mahatsatish@gmail.com" aria-label="Email">
+            <img src="assets/icons/gmail.svg" alt="">
+          </a>
+          <a href="https://github.com/satishmahat" target="_blank" rel="noreferrer" aria-label="GitHub">
+            <img class="icon-dark" src="assets/icons/github.svg" alt="">
+          </a>
+          <a href="https://linkedin.com/in/satishmahat" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+            <img src="assets/icons/linkedin.svg" alt="">
+          </a>
+          <a href="https://x.com/mahatsatish" target="_blank" rel="noreferrer" aria-label="X">
+            <img class="icon-light" src="assets/icons/x.svg" alt="">
+          </a>
+        </div>
+
+        <a class="hire" href="#contact">Get in touch <span>→</span></a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="block" id="about">
+        <div class="label">About</div>
+        <p class="lead">
+          I’m Satish Mahat, a software engineer in Kathmandu. I build web and mobile products, with recent work on sustainability platforms, APIs, and applied AI.
+        </p>
+        <p class="lead">
+          Right now I’m a Software Engineer at <a class="brand" href="https://neutrotex.com" target="_blank" rel="noreferrer">Neutrotex</a>, working across CarbonRP, Nepscape, EIA Tool, and YatraX. Before that I was a web developer at Goma Engineering Consultation.
+        </p>
+      </section>
+
+      <section class="block" id="skills">
+        <div class="label">Skills</div>
+        <div class="skill-grid">
+          <article class="skill">
+            <span class="skill-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <h2>Frontend</h2>
+              <p>React, Next.js, TypeScript, Tailwind</p>
             </div>
-
-            <div class="project-item" data-image="platera.png">
-                <div>
-                    <div class="project-name">PLATERA</div>
-                    <p>Menu Translation App. React Native + Gemini AI for food recs.</p>
-                </div>
-                <a href="https://github.com/satishmahat/platera-rn-expo-gemini" target="_blank" class="btn-wild">ACCESS CODE</a>
+          </article>
+          <article class="skill">
+            <span class="skill-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <h2>Mobile</h2>
+              <p>React Native, Expo, TypeScript</p>
             </div>
-
-            <div class="project-item" data-image="botanika.png">
-                <div>
-                    <div class="project-name">BOTANIKA</div>
-                    <p>MERN E-commerce. Real-time cart & local payments.</p>
-                </div>
-                <a href="https://github.com/satishmahat/botanica-payment-ecommerce" target="_blank" class="btn-wild">ACCESS CODE</a>
+          </article>
+          <article class="skill">
+            <span class="skill-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14v3H5zM5 13h14v3H5z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="8" cy="9.5" r=".7" fill="currentColor"/><circle cx="8" cy="14.5" r=".7" fill="currentColor"/></svg>
+            </span>
+            <div>
+              <h2>Backend</h2>
+              <p>Node.js, Express, FastAPI, MongoDB</p>
             </div>
-
-            <div class="project-item" style="background: var(--neon-yellow); color: #000;" data-image="hackathon.png">
-                <div>
-                    <div class="project-name">HACKATHON WINNER 🏆</div>
-                    <p>Gov-tech SaaS platform using MERN & Gemini AI.</p>
-                </div>
-                <span style="font-size: 2.5rem;">★ ★ ★</span>
-                <a href="https://www.linkedin.com/posts/satishmahat_hackathon-primeitclub-primecollege-activity-7341113322836041729-IiTf?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEPIEgwBChAL9NNvF2M7MZyaE0nF2s8l4jY" target="_blank" class="btn-wild" style="border-color: #000; color: #000;">SEE POST</a>
+          </article>
+          <article class="skill">
+            <span class="skill-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v3M12 17v3M4 12h3M17 12h3M7 7l2 2M15 15l2 2M17 7l-2 2M9 15l-2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+            </span>
+            <div>
+              <h2>Applied AI</h2>
+              <p>Gemini, RAG, Python, Ollama</p>
             </div>
-        </section>
+          </article>
+        </div>
+      </section>
 
-        <footer>
-            <p>END OF FILE.</p>
-            <h2 style="font-size: 1.5rem; margin: 40px 0;">INITIATE COMMUNICATION:</h2>
-            
-            <a href="mailto:mahatsatish@gmail.com" class="contact-big blink">MAHATSATISH<br>@GMAIL.COM</a>
-            
-            <div style="margin-top: 50px; display: flex; justify-content: center; gap: 20px; font-size: 1.5rem;">
-                <a href="https://linkedin.com/in/satishmahat" target="_blank" style="color: #000; background: var(--neon-yellow); padding: 5px;">LINKEDIN</a>
-                <a href="https://github.com/satishmahat" target="_blank" style="color: #000; background: var(--neon-yellow); padding: 5px;">GITHUB</a>
-                <a href="https://x.com/mahatsatish" target="_blank" style="color: #000; background: var(--neon-yellow); padding: 5px;">X</a>
+      <section class="block" id="work">
+        <div class="label">Experience</div>
+        <div class="stack">
+          <details class="row" open>
+            <summary>
+              <span class="logo logo-n">N</span>
+              <span class="row-copy">
+                <strong>Neutrotex</strong>
+                <em>Software Engineer · previously Associate</em>
+              </span>
+              <time>Aug 2025 — Present</time>
+              <span class="chev" aria-hidden="true"></span>
+            </summary>
+            <p>Building product work across CarbonRP, Nepscape, EIA Tool, and YatraX.</p>
+          </details>
+          <details class="row">
+            <summary>
+              <span class="logo logo-g">G</span>
+              <span class="row-copy">
+                <strong>Goma Engineering Consultation</strong>
+                <em>Web Developer</em>
+              </span>
+              <time>Feb 2025 — Jul 2025</time>
+              <span class="chev" aria-hidden="true"></span>
+            </summary>
+            <p>Built and maintained web interfaces for engineering consultation work.</p>
+          </details>
+          <details class="row">
+            <summary>
+              <span class="logo logo-f">F</span>
+              <span class="row-copy">
+                <strong>Freelance</strong>
+                <em>Grace Dental Care · Osho Sustainable</em>
+              </span>
+              <time>2024</time>
+              <span class="chev" aria-hidden="true"></span>
+            </summary>
+            <p>Designed and shipped client websites for a dental practice and a sustainability project.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="label">Tech stack</div>
+        <div class="tech-row">
+          <span title="TypeScript"><img src="assets/icons/typescript.svg" alt="TypeScript"></span>
+          <span title="React"><img src="assets/icons/react.svg" alt="React"></span>
+          <span title="Next.js"><img src="assets/icons/nextjs.svg" alt="Next.js"></span>
+          <span title="Node.js"><img src="assets/icons/nodejs.svg" alt="Node.js"></span>
+          <span title="Python"><img src="assets/icons/python.svg" alt="Python"></span>
+          <span title="MongoDB"><img src="assets/icons/mongodb.svg" alt="MongoDB"></span>
+          <span title="Docker"><img class="icon-dark" src="assets/icons/docker.svg" alt="Docker"></span>
+          <span title="Redis"><img src="assets/icons/redis.svg" alt="Redis"></span>
+        </div>
+      </section>
+
+      <section class="block" id="projects">
+        <div class="label">Projects</div>
+        <div class="project-rail">
+          <a class="project" href="https://github.com/satishmahat/local-voice-rag" target="_blank" rel="noreferrer">
+            <div class="thumb thumb-fallback"><span>Voice RAG</span></div>
+            <div class="project-body">
+              <h2>Local Voice Assistant</h2>
+              <p>A private voice and chat assistant that answers from a company website.</p>
+              <div class="project-foot"><div class="tags"><span>Python</span><span>RAG</span></div><i>↗</i></div>
             </div>
-        </footer>
+          </a>
+          <a class="project" href="https://github.com/satishmahat/bert-bigru-truth-tribunal" target="_blank" rel="noreferrer">
+            <div class="thumb"><img src="assets/images/projects/truth-tribunal.png" alt=""></div>
+            <div class="project-body">
+              <h2>DistilBERT &amp; BiGRU-CNN</h2>
+              <p>Fake news detection with DistilBERT and sentiment analysis with BiGRU-CNN.</p>
+              <div class="project-foot"><div class="tags"><span>DistilBERT</span><span>BiGRU-CNN</span></div><i>↗</i></div>
+            </div>
+          </a>
+          <a class="project" href="https://github.com/satishmahat/ai-gemini-fastapi-flood-analyzer-app" target="_blank" rel="noreferrer">
+            <div class="thumb"><img src="assets/images/projects/flood-analyzer.png" alt=""></div>
+            <div class="project-body">
+              <h2>Flood Analyzer</h2>
+              <p>Flood-risk assessment from coordinates or terrain images.</p>
+              <div class="project-foot"><div class="tags"><span>Next.js</span><span>FastAPI</span></div><i>↗</i></div>
+            </div>
+          </a>
+          <a class="project" href="https://github.com/satishmahat/rn-expo-ebub-reader" target="_blank" rel="noreferrer">
+            <div class="thumb thumb-phone"><img src="assets/images/projects/epub-reader.png" alt=""></div>
+            <div class="project-body">
+              <h2>EPUB Reader</h2>
+              <p>A React Native reader with chapters, covers, and reading controls.</p>
+              <div class="project-foot"><div class="tags"><span>React Native</span><span>Expo</span></div><i>↗</i></div>
+            </div>
+          </a>
+          <a class="project" href="https://github.com/satishmahat/botanica-payment-ecommerce" target="_blank" rel="noreferrer">
+            <div class="thumb"><img src="assets/images/projects/botanika.png" alt=""></div>
+            <div class="project-body">
+              <h2>Botanika</h2>
+              <p>A MERN plant shop with cart flow and local payments.</p>
+              <div class="project-foot"><div class="tags"><span>MERN</span><span>Shop</span></div><i>↗</i></div>
+            </div>
+          </a>
+          <a class="project" href="https://www.linkedin.com/posts/satishmahat_hackathon-primeitclub-primecollege-activity-7341113322836041729-IiTf" target="_blank" rel="noreferrer">
+            <div class="thumb"><img src="assets/images/projects/hackathon.png" alt=""></div>
+            <div class="project-body">
+              <h2>Kchaincha?</h2>
+              <p>Hackathon-winning guide to Nepali government services.</p>
+              <div class="project-foot"><div class="tags"><span>Hackathon</span><span>MERN</span></div><i>↗</i></div>
+            </div>
+          </a>
+        </div>
+      </section>
 
-    </div>
+      <section class="block" id="education">
+        <div class="label">Education</div>
+        <div class="stack">
+          <article class="row static-row">
+            <span class="logo logo-img">
+              <img src="assets/images/education/prime.png" alt="">
+            </span>
+            <span class="row-copy">
+              <strong>Prime College</strong>
+              <em>B.Sc. CSIT · Tribhuvan University</em>
+            </span>
+            <time>2022 — Present</time>
+          </article>
+          <article class="row static-row">
+            <span class="logo logo-img">
+              <img src="assets/images/education/uniglobe.png" alt="">
+            </span>
+            <span class="row-copy">
+              <strong>Uniglobe SS / College</strong>
+              <em>High school diploma · Physical Sciences</em>
+            </span>
+            <time>Kathmandu</time>
+          </article>
+        </div>
+      </section>
 
-    <script>
-        // Custom Cursor Logic
-        const cursor = document.getElementById('cursor');
-        
-        document.addEventListener('mousemove', (e) => {
-            cursor.style.left = e.clientX + 'px';
-            cursor.style.top = e.clientY + 'px';
-        });
+      <section class="block">
+        <div class="label">Recognition</div>
+        <div class="recog-grid">
+          <article class="recog">
+            <span class="recog-mark">01</span>
+            <h2>Hackaverse winner</h2>
+            <p>Hack the Hassle 2025 · Prime IT Club</p>
+          </article>
+          <article class="recog">
+            <span class="recog-mark">02</span>
+            <h2>Startup Weekend</h2>
+            <p>U.S.–Nepal Challenge 2026 · Neutrotex</p>
+          </article>
+        </div>
+      </section>
 
-        document.addEventListener('mousedown', () => {
-            cursor.style.transform = 'translate(-50%, -50%) scale(0.5)';
-            cursor.style.background = 'white';
-        });
+      <section class="block" id="recommendations">
+        <div class="label">Recommendations</div>
+        <div class="quote-stack">
+          <article class="quote">
+            <div class="quote-head">
+              <img class="quote-avatar" src="assets/images/recommendations/pawan.jpg" alt="Pawan Acharya">
+              <div>
+                <h2>Pawan Acharya</h2>
+                <p class="quote-role">Product, Groupon</p>
+              </div>
+              <a class="quote-linkedin" href="https://www.linkedin.com/in/pawanacharya/" target="_blank" rel="noreferrer" aria-label="Pawan Acharya on LinkedIn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+              </a>
+            </div>
+            <div class="quote-body">
+              <p class="quote-text">Satish is someone I trust with remote work. He communicates clearly, ships polished interfaces, and <strong>follows through without being chased</strong>.</p>
+              <p class="quote-work">Worked on <a href="https://www.linkedin.com/in/pawanacharya/" target="_blank" rel="noreferrer">Remote projects <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a></p>
+            </div>
+          </article>
+          <article class="quote">
+            <div class="quote-head">
+              <img class="quote-avatar" src="assets/images/recommendations/nikhil.jpg" alt="Nikhil Subedi">
+              <div>
+                <h2>Nikhil Subedi</h2>
+                <p class="quote-role">CEO &amp; Founder, Neutrotex</p>
+              </div>
+              <a class="quote-linkedin" href="https://www.linkedin.com/in/nikhil-subedi/" target="_blank" rel="noreferrer" aria-label="Nikhil Subedi on LinkedIn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+              </a>
+            </div>
+            <div class="quote-body">
+              <p class="quote-text">Satish brings care, speed, and ownership to our product work. On CarbonRP and Nepscape he turns requirements into working software and <strong>stays close to the details</strong>.</p>
+              <p class="quote-work">Worked on <a href="https://neutrotex.com" target="_blank" rel="noreferrer">CarbonRP <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a></p>
+            </div>
+          </article>
+        </div>
+      </section>
 
-        document.addEventListener('mouseup', () => {
-            cursor.style.transform = 'translate(-50%, -50%) scale(1)';
-            cursor.style.background = 'transparent';
-        });
+      <section class="block" id="content">
+        <div class="label">Content & writing</div>
+        <article class="note">
+          <h2>Briefed by Mahat</h2>
+          <p>Short explainers on software, tech, and markets. Open to brand and creator collaborations.</p>
+          <div class="text-links">
+            <a href="https://www.tiktok.com/@briefedbymahat" target="_blank" rel="noreferrer"><img src="assets/icons/tiktok.svg" alt=""> TikTok</a>
+            <a href="https://www.instagram.com/briefedbymahat/" target="_blank" rel="noreferrer"><img src="assets/icons/instagram.svg" alt=""> Instagram</a>
+          </div>
+        </article>
+        <a class="write-row" href="https://medium.com/@mahatsatish/how-i-insert-text-images-and-tables-in-google-docs-using-react-google-docs-api-2f6c16d4b4b8" target="_blank" rel="noreferrer">
+          <span>
+            <strong>Google Docs API with React</strong>
+            <em>Medium · 5 min read</em>
+          </span>
+          <time>Apr 2025</time>
+        </a>
+      </section>
 
-        // Add random glitch movement to headings
-        const titles = document.querySelectorAll('.glitch-text');
-        setInterval(() => {
-            titles.forEach(title => {
-                const randomX = Math.random() * 4 - 2;
-                title.style.transform = `translateX(${randomX}px)`;
-            });
-        }, 100);
+      <section class="block">
+        <div class="label">Links</div>
+        <div class="link-grid">
+          <a class="link-card" href="mailto:mahatsatish@gmail.com"><span><img src="assets/icons/gmail.svg" alt=""> Email</span><i>↗</i></a>
+          <a class="link-card" href="https://github.com/satishmahat" target="_blank" rel="noreferrer"><span><img class="icon-dark" src="assets/icons/github.svg" alt=""> GitHub</span><i>↗</i></a>
+          <a class="link-card" href="https://linkedin.com/in/satishmahat" target="_blank" rel="noreferrer"><span><img src="assets/icons/linkedin.svg" alt=""> LinkedIn</span><i>↗</i></a>
+          <a class="link-card" href="https://x.com/mahatsatish" target="_blank" rel="noreferrer"><span><img class="icon-light" src="assets/icons/x.svg" alt=""> X</span><i>↗</i></a>
+          <a class="link-card" href="https://www.tiktok.com/@briefedbymahat" target="_blank" rel="noreferrer"><span><img src="assets/icons/tiktok.svg" alt=""> TikTok</span><i>↗</i></a>
+          <a class="link-card" href="https://www.instagram.com/briefedbymahat/" target="_blank" rel="noreferrer"><span><img src="assets/icons/instagram.svg" alt=""> Instagram</span><i>↗</i></a>
+        </div>
+      </section>
 
-        // Project Preview Logic
-        const preview = document.getElementById('project-preview');
-        const projectItems = document.querySelectorAll('.project-item');
+      <section class="block" id="contact">
+        <div class="label">Contact</div>
+        <form class="contact" id="contact-form">
+          <input type="hidden" id="topic" name="topic" value="A project">
+          <p class="muted small">What’s this about?</p>
+          <div class="chips">
+            <button class="chip" type="button" data-topic="A role">A role</button>
+            <button class="chip active" type="button" data-topic="A project">A project</button>
+            <button class="chip" type="button" data-topic="A content collab">A content collab</button>
+            <button class="chip" type="button" data-topic="Just saying hi">Just saying hi</button>
+          </div>
+          <label>Name<input name="name" required placeholder="Your name"></label>
+          <label>Email<input name="email" type="email" required placeholder="you@company.com"></label>
+          <label>Message<textarea name="message" required placeholder="Tell me about the role, project, or collaboration."></textarea></label>
+          <button class="hire" type="submit">Send message <span>→</span></button>
+          <p class="muted small center">Or email mahatsatish@gmail.com</p>
+        </form>
+      </section>
 
-        projectItems.forEach(item => {
-            item.addEventListener('mouseenter', () => {
-                const img = item.getAttribute('data-image');
-                if(img) {
-                    preview.innerHTML = `<img src="${img}">`;
-                    preview.classList.add('active');
-                }
-            });
-            
-            item.addEventListener('mouseleave', () => {
-                preview.classList.remove('active');
-            });
+      <footer class="footer">© 2026 Satish Mahat · Kathmandu</footer>
+    </main>
+  </div>
 
-            item.addEventListener('mousemove', (e) => {
-                preview.style.left = e.clientX + 'px';
-                preview.style.top = e.clientY + 'px';
-            });
-        });
-    </script>
+  <button class="theme-fab" id="theme-toggle" aria-label="Switch to dark mode">Dark mode</button>
+  <script src="js/script.js"></script>
 </body>
 </html>
