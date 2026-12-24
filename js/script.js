@@ -45,6 +45,96 @@ chips.forEach((chip) => {
   });
 });
 
+const projectRail = document.querySelector(".project-rail");
+const projectPrev = document.querySelector(".project-prev");
+const projectNext = document.querySelector(".project-next");
+
+function projectStep() {
+  const card = projectRail.querySelector(".project");
+  return card ? card.getBoundingClientRect().width + 12 : 280;
+}
+
+function syncProjectNav() {
+  const max = projectRail.scrollWidth - projectRail.clientWidth;
+  projectPrev.disabled = projectRail.scrollLeft <= 2;
+  projectNext.disabled = projectRail.scrollLeft >= max - 2;
+}
+
+function scrollProjects(direction) {
+  projectRail.scrollBy({ left: direction * projectStep(), behavior: "smooth" });
+}
+
+projectPrev.addEventListener("click", () => scrollProjects(-1));
+projectNext.addEventListener("click", () => scrollProjects(1));
+projectRail.addEventListener("scroll", syncProjectNav, { passive: true });
+window.addEventListener("resize", syncProjectNav);
+syncProjectNav();
+
+let wheelLock = false;
+
+projectRail.addEventListener("wheel", (event) => {
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  const max = projectRail.scrollWidth - projectRail.clientWidth;
+  const atStart = projectRail.scrollLeft <= 0 && event.deltaY < 0;
+  const atEnd = projectRail.scrollLeft >= max - 1 && event.deltaY > 0;
+  if (atStart || atEnd) return;
+  event.preventDefault();
+  if (wheelLock || Math.abs(event.deltaY) < 8) return;
+  wheelLock = true;
+  scrollProjects(event.deltaY > 0 ? 1 : -1);
+  window.setTimeout(() => {
+    wheelLock = false;
+  }, 420);
+}, { passive: false });
+
+projectRail.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowRight") {
+    event.preventDefault();
+    scrollProjects(1);
+  }
+  if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    scrollProjects(-1);
+  }
+});
+
+let dragStartX = 0;
+let dragStartScroll = 0;
+let dragMoved = false;
+
+projectRail.addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  dragStartX = event.clientX;
+  dragStartScroll = projectRail.scrollLeft;
+  dragMoved = false;
+  projectRail.classList.add("is-dragging");
+  projectRail.setPointerCapture(event.pointerId);
+});
+
+projectRail.addEventListener("pointermove", (event) => {
+  if (!projectRail.classList.contains("is-dragging")) return;
+  const delta = event.clientX - dragStartX;
+  if (Math.abs(delta) > 4) dragMoved = true;
+  projectRail.scrollLeft = dragStartScroll - delta;
+});
+
+function endProjectDrag(event) {
+  if (!projectRail.classList.contains("is-dragging")) return;
+  projectRail.classList.remove("is-dragging");
+  if (projectRail.hasPointerCapture(event.pointerId)) {
+    projectRail.releasePointerCapture(event.pointerId);
+  }
+}
+
+projectRail.addEventListener("pointerup", endProjectDrag);
+projectRail.addEventListener("pointercancel", endProjectDrag);
+projectRail.addEventListener("click", (event) => {
+  if (!dragMoved) return;
+  event.preventDefault();
+  event.stopPropagation();
+  dragMoved = false;
+}, true);
+
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   const data = new FormData(form);

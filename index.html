@@ -233,10 +233,20 @@
       </section>
 
       <section class="block" id="projects">
-        <div class="label">Projects</div>
-        <div class="project-rail">
+        <div class="project-head">
+          <div class="label">Projects</div>
+          <div class="project-nav">
+            <button class="project-prev" type="button" aria-label="Previous projects">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 9 12l5.5 6"/></svg>
+            </button>
+            <button class="project-next" type="button" aria-label="Next projects">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6 15 12l-5.5 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="project-rail" tabindex="0" aria-label="Projects">
           <a class="project" href="https://github.com/satishmahat/local-voice-rag" target="_blank" rel="noreferrer">
-            <div class="thumb thumb-fallback"><span>Voice RAG</span></div>
+            <div class="thumb"><img src="assets/images/projects/local-voice-assistant.png" alt="Local Voice Assistant interface"></div>
             <div class="project-body">
               <h2>Local Voice Assistant</h2>
               <p>A private voice and chat assistant that answers from a company website.</p>
